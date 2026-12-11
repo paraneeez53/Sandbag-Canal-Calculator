@@ -3,313 +3,624 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Canal Flood Warning & Sandbag Calculator</title>
+    <title>FloodAware Analytics — ระบบคาดการณ์น้ำเน่าเสียล้นตลิ่งและคำนวณแนวสกัดกั้นมลพิษ</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        body { font-family: 'Sarabun', sans-serif; background-color: #f3f4f6; }
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #0b1120;
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
     </style>
 </head>
-<body class="p-6">
+<body class="text-slate-100 min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200 pb-12">
 
-    <div class="max-w-6xl mx-auto space-y-6">
-        <!-- Header -->
-        <div class="bg-blue-900 text-white p-6 rounded-lg shadow-md">
-            <h1 class="text-2xl font-bold">ระบบประเมินความจุคลองและคำนวณกระสอบทรายเตือนภัย</h1>
-            <p class="text-sm mt-2 text-blue-200">
-                ⚠️ <span class="font-semibold text-white">ระดับอ้างอิง: ม. รทก. (ระดับน้ำทะเลปานกลาง)</span><br>
-                อ้างอิงพิกัดหน้าตัดคลองลาดพร้าวและข้อมูลระดับน้ำจากสำนักการระบายน้ำ กทม. เพื่อความถูกต้องของแบบจำลอง
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- ข้อมูลนำเข้า -->
-            <div class="bg-white p-6 rounded-lg shadow-md lg:col-span-1">
-                <h2 class="text-xl font-bold mb-4 border-b pb-2">พารามิเตอร์ข้อมูล</h2>
-                
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">ระดับน้ำ 1 ชม. ที่ผ่านมา (ม. รทก.)</label>
-                        <input type="number" id="pastWaterLevel" step="0.01" value="0.50" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm border p-2 bg-gray-50 focus:ring-blue-500 focus:border-blue-500" onchange="calculate()">
+    <!-- Top Navigation Bar -->
+    <nav class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-cyan-500 to-blue-600 p-2 rounded-xl shadow-lg shadow-cyan-500/20">
+                    <i data-lucide="shield-alert" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-lg tracking-tight text-white">FloodAware Analytics</span>
+                        <span class="hidden sm:inline-block text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded-full">
+                            Contaminated Floodwater Containment
+                        </span>
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">ระดับน้ำปัจจุบัน (ม. รทก.)</label>
-                        <input type="number" id="currentWaterLevel" step="0.01" value="0.85" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm border p-2 bg-gray-50 focus:ring-blue-500 focus:border-blue-500" onchange="calculate()">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">ความยาวช่วงคลอง (เมตร)</label>
-                        <input type="number" id="canalLength" value="22000" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm border p-2 bg-gray-50 focus:ring-blue-500 focus:border-blue-500" onchange="calculate()">
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700">ความกว้างกระสอบ (ม.)</label>
-                            <input type="number" id="sandbagWidth" step="0.01" value="0.22" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm border p-2 bg-gray-50 focus:ring-blue-500 focus:border-blue-500" onchange="calculate()">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700">ความสูงกระสอบ (ม.)</label>
-                            <input type="number" id="sandbagHeight" step="0.01" value="0.15" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm border p-2 bg-gray-50 focus:ring-blue-500 focus:border-blue-500" onchange="calculate()">
-                        </div>
-                    </div>
-                    <button onclick="calculate()" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded hover:bg-blue-700 transition">
-                        คำนวณและประมวลผลใหม่
-                    </button>
+                    <p class="text-xs text-slate-400">ระบบคาดการณ์เวลาน้ำเสียล้นตลิ่ง (สถิติ 5 จุด) & ออกแบบแนวกระสอบทรายสกัดกั้นมลพิษ</p>
                 </div>
             </div>
 
-            <!-- ผลการวิเคราะห์ -->
-            <div class="lg:col-span-2 space-y-6">
-                
-                <!-- Status Dashboard -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div id="statusCard" class="bg-white p-6 rounded-lg shadow-md border-l-8 border-green-500">
-                        <h3 class="text-gray-500 text-sm font-bold uppercase">สถานะความจุน้ำ (ร้อยละ)</h3>
-                        <div class="text-4xl font-bold mt-2" id="capacityPercent">0%</div>
-                        <div class="text-lg mt-1 font-semibold" id="statusText">สถานการณ์ปกติ</div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-lg shadow-md border-l-8 border-blue-500">
-                        <h3 class="text-gray-500 text-sm font-bold uppercase">ทำนายเวลาก่อนน้ำล้นตลิ่ง</h3>
-                        <div class="text-3xl font-bold mt-2 text-blue-600" id="predictionTime">-- ชม.</div>
-                        <div class="text-sm mt-1 text-gray-600">อัตราการเพิ่ม: <span id="rateOfChange">0</span> ซม./ชม.</div>
-                    </div>
-                </div>
-
-                <!-- Sandbag Math Section -->
-                <div class="bg-white p-6 rounded-lg shadow-md">
-                    <h2 class="text-xl font-bold mb-4 border-b pb-2">การวิเคราะห์แนวกระสอบทราย (โครงสร้างฐานกว้าง)</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
-                        <div class="bg-gray-50 p-4 rounded border">
-                            <span class="block text-gray-500 font-semibold mb-1">1. ความสูงน้ำล้นตลิ่ง</span>
-                            <span class="text-2xl font-bold text-red-600" id="overflowH">0.00</span> ม.
-                            <div class="text-xs text-gray-500 mt-2">+ เผื่อระยะปลอดภัย 0.1 ม.</div>
-                        </div>
-                        <div class="bg-gray-50 p-4 rounded border">
-                            <span class="block text-gray-500 font-semibold mb-1">2. จำนวนชั้น (n)</span>
-                            <span class="text-2xl font-bold text-gray-800" id="layersCount">0</span> ชั้น
-                            <div class="text-xs text-gray-500 mt-2">สูตรจัดเรียง: n(n+1)/2 = <span id="bagsPerCol">0</span> ใบ/หน้าตัด</div>
-                        </div>
-                        <div class="bg-gray-50 p-4 rounded border">
-                            <span class="block text-gray-500 font-semibold mb-1">3. จำนวนกระสอบที่ต้องใช้</span>
-                            <span class="text-2xl font-bold text-orange-600" id="totalBags">0</span> ใบ
-                            <div class="text-xs text-gray-500 mt-2">เผื่อสูญเสีย 15% ตลอดความยาวคลอง</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Chart -->
-                <div class="bg-white p-6 rounded-lg shadow-md">
-                    <h2 class="text-xl font-bold mb-4 border-b pb-2">แบบจำลองหน้าตัดคลองเรียลไทม์</h2>
-                    <canvas id="canalChart" height="100"></canvas>
-                </div>
-
+            <!-- Real-time Status Pill -->
+            <div class="flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 text-xs font-semibold text-cyan-400">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                <span>หน่วยวัดมาตรฐานคลอง กทม. (ม. รทก. / ชม.)</span>
             </div>
         </div>
-    </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+
+        <!-- Station & Water Pollution Profile Card -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Canal Selector -->
+            <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                <div>
+                    <label for="stationSelect" class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5 mb-2">
+                        <i data-lucide="navigation" class="w-3.5 h-3.5 text-cyan-400"></i>
+                        เลือกสถานีคลองอ้างอิง
+                    </label>
+                    <select id="stationSelect" class="w-full bg-slate-950 border border-slate-700 text-white font-bold rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition-colors">
+                        <option value="ladprao">คลองลาดพร้าว (FW.LPW.01) — BOD สูงวิกฤต</option>
+                        <option value="saensaep">คลองแสนแสบ (ประตูน้ำ) — BOD สูงมาก</option>
+                        <option value="prem">คลองเปรมประชากร (ดอนเมือง) — BOD ปานกลาง</option>
+                    </select>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">ระดับสันตลิ่งอ้างอิง:</span>
+                    <span id="refBankBadge" class="font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-lg">+1.22 ม. รทก.</span>
+                </div>
+            </div>
+
+            <!-- Water Quality & Pollution Risk Banner -->
+            <div id="pollutionBanner" class="lg:col-span-7 bg-gradient-to-r from-rose-950/80 via-slate-900 to-slate-900 border border-rose-500/40 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                <div class="flex items-start gap-3.5">
+                    <div id="pollutionIconBox" class="bg-rose-500/20 text-rose-400 p-3 rounded-xl border border-rose-500/30 flex-shrink-0">
+                        <i data-lucide="biohazard" class="w-6 h-6"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 id="pollutionHeadline" class="font-bold text-rose-300 text-base">ความเสี่ยงน้ำเน่าเสียปนเปื้อนระดับวิกฤต!</h2>
+                            <div class="flex items-center gap-1.5 bg-slate-950/80 border border-slate-700 px-2.5 py-1 rounded-lg text-xs">
+                                <span class="text-slate-400">ค่า BOD:</span>
+                                <input type="number" id="bodInput" value="24.5" step="0.5" min="0" class="w-14 bg-transparent text-rose-400 font-extrabold text-right focus:outline-none border-b border-rose-500/50">
+                                <span class="text-slate-400">mg/L</span>
+                            </div>
+                        </div>
+                        <p id="pollutionSubtext" class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                            น้ำในคลองมีสารอินทรีย์สกปรกเข้มข้น หากเอ่อล้นตลิ่งจะแพร่กระจายเชื้อโรคและมลพิษเข้าสู่ชุมชน จำเป็นต้องตั้ง <strong class="text-amber-300">แนวสกัดกั้นมลพิษ (2–3 แถว + อุดรอยต่อ)</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quick Status Pills -->
+                <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-800/80 text-xs">
+                    <div class="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800">
+                        <span class="text-slate-400 block text-[11px]">ระดับน้ำล่าสุด (h₄)</span>
+                        <strong id="statCurrentH" class="text-cyan-400 text-sm">-0.22 ม. รทก.</strong>
+                    </div>
+                    <div class="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800">
+                        <span class="text-slate-400 block text-[11px]">ระยะห่างถึงสันตลิ่ง</span>
+                        <strong id="statRemDist" class="text-white text-sm">1.44 ม.</strong>
+                    </div>
+                    <div class="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800">
+                        <span class="text-slate-400 block text-[11px]">ระดับมลพิษน้ำ</span>
+                        <strong id="statBodLevel" class="text-rose-400 text-sm">สูงวิกฤต</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 1: 5-Point Water Level Input & Overflow Prediction -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-cyan-500/20 text-cyan-400 text-xs font-extrabold px-2.5 py-0.5 rounded-md">ส่วนที่ 1</span>
+                        <h3 class="text-lg font-bold text-white">วิเคราะห์อัตราการขึ้นของน้ำ (5 จุดต่อเนื่อง) & คาดการณ์เวลาล้นตลิ่ง</h3>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">ใช้สมการสถิติ ม.4 ลดผลกระทบจากคลื่นน้ำรบกวน เพื่อให้ได้เวลาเตรียมแนวสกัดกั้นมลพิษที่แม่นยำ</p>
+                </div>
+
+                <!-- Input Method Tabs -->
+                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold self-start">
+                    <button id="tabManual" class="px-3 py-1.5 rounded-lg bg-slate-800 text-cyan-400 border border-slate-700 transition-all">กรอกค่าระดับน้ำเอง</button>
+                    <button id="tabSlider" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all">แถบเลื่อนจำลองคลื่น</button>
+                </div>
+            </div>
+
+            <!-- Manual 5-Point Grid -->
+            <div id="panelManual" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div class="bg-slate-950 p-3 rounded-xl border border-amber-500/40">
+                    <label id="lblBankInput" for="inBank" class="block text-xs font-bold text-amber-400 mb-1">สันตลิ่ง (ม.รทก.)</label>
+                    <input type="number" id="inBank" value="1.22" step="0.01" class="w-full bg-slate-900 border border-amber-500/40 rounded-lg px-2.5 py-1.5 text-white font-bold text-sm focus:outline-none focus:border-amber-400">
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <label id="lblH0" for="inH0" class="block text-xs text-slate-400 mb-1">h₀ (จุดที่ 1)</label>
+                    <input type="number" id="inH0" value="-0.43" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold text-sm focus:outline-none focus:border-cyan-400">
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <label id="lblH1" for="inH1" class="block text-xs text-slate-400 mb-1">h₁ (จุดที่ 2)</label>
+                    <input type="number" id="inH1" value="-0.38" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold text-sm focus:outline-none focus:border-cyan-400">
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <label id="lblH2" for="inH2" class="block text-xs text-slate-400 mb-1">h₂ (จุดที่ 3)</label>
+                    <input type="number" id="inH2" value="-0.33" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold text-sm focus:outline-none focus:border-cyan-400">
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <label id="lblH3" for="inH3" class="block text-xs text-slate-400 mb-1">h₃ (จุดที่ 4)</label>
+                    <input type="number" id="inH3" value="-0.28" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold text-sm focus:outline-none focus:border-cyan-400">
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-cyan-500/40">
+                    <label id="lblH4" for="inH4" class="block text-xs font-bold text-cyan-400 mb-1">h₄ (ล่าสุด)</label>
+                    <input type="number" id="inH4" value="-0.22" step="0.01" class="w-full bg-slate-900 border border-cyan-500/40 rounded-lg px-2.5 py-1.5 text-white font-bold text-sm focus:outline-none focus:border-cyan-400">
+                </div>
+            </div>
+
+            <!-- Slider Simulation Panel -->
+            <div id="panelSlider" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                    <div class="flex justify-between text-xs mb-2">
+                        <span class="text-slate-300 font-semibold">จำลองความเร็วการขึ้นของน้ำ (v)</span>
+                        <span id="simRateLabel" class="text-cyan-400 font-bold">+0.050 ม./ชม.</span>
+                    </div>
+                    <input type="range" id="sliderRate" min="-0.05" max="0.12" step="0.005" value="0.05" class="w-full accent-cyan-500">
+                    <p class="text-[11px] text-slate-500 mt-1.5">ปรับค่าเป็น 0 เพื่อทดสอบสภาวะน้ำนิ่ง หรือค่าติดลบเมื่อน้ำลด</p>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                    <div class="flex justify-between text-xs mb-2">
+                        <span class="text-slate-300 font-semibold">จำลองคลื่นน้ำ/ขยะรบกวนจุดล่าสุด (h₄)</span>
+                        <span id="simWaveLabel" class="text-amber-400 font-bold">+1.0 ซม.</span>
+                    </div>
+                    <input type="range" id="sliderWave" min="-0.04" max="0.04" step="0.005" value="0.01" class="w-full accent-amber-500">
+                    <p class="text-[11px] text-slate-500 mt-1.5">แสดงให้เห็นว่าสูตร 5 จุดช่วยเฉลี่ยค่าแกว่งไม่ให้เวลาคาดการณ์เพี้ยน</p>
+                </div>
+            </div>
+
+            <!-- Prediction Result Hero Box -->
+            <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-cyan-950/30 border border-cyan-500/40 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                <div class="md:col-span-5">
+                    <span class="text-xs font-semibold text-slate-400 block">อัตราการเปลี่ยนแปลงระดับน้ำเฉลี่ย (v)</span>
+                    <div id="outVelocity" class="text-2xl sm:text-3xl font-extrabold text-cyan-400 mt-1">+0.052 ม./ชม.</div>
+                    <code class="text-[11px] text-slate-400 bg-slate-950 px-2 py-0.5 rounded mt-1.5 inline-block border border-slate-800">
+                        v = (-2h₀ - h₁ + h₃ + 2h₄) / 10
+                    </code>
+                </div>
+                <div class="md:col-span-7 md:border-l md:border-slate-800 md:pl-6">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-400">ระยะเวลาที่เหลือก่อนน้ำเสียล้นตลิ่ง (T)</span>
+                        <span id="outConditionBadge" class="text-[11px] font-bold bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded-full">v &gt; 0 (น้ำกำลังขึ้น)</span>
+                    </div>
+                    <div id="outTimeRemaining" class="text-3xl sm:text-4xl font-black text-white mt-1 tracking-tight">27 ชม. 41 นาที</div>
+                    <p id="outTimeSubtext" class="text-xs text-cyan-300/90 mt-1">ต้องวางแนวกระสอบทรายสกัดกั้นมลพิษให้แล้วเสร็จก่อนเวลานี้</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Pollution Containment Barrier (Sandbag Calculator) -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-500/20 text-amber-400 text-xs font-extrabold px-2.5 py-0.5 rounded-md">ส่วนที่ 2</span>
+                        <h3 class="text-lg font-bold text-white">คำนวณแนวสกัดกั้นมลพิษ (Contaminated Floodwater Containment)</h3>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">ออกแบบแนวกระสอบทรายร่วมกับการอุดรอยต่อ เพื่อจำกัดเขตการแพร่กระจายของน้ำเน่าเสียและตะกอนเข้าสู่ชุมชน</p>
+                </div>
+                <span class="text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-full self-start">
+                    แนวสกัดกั้นน้ำเสีย + ดินน้ำมัน/แผ่นพลาสติกอุดรอยต่อ
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Inputs (7 cols) -->
+                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <label id="lblWallLen" for="inWallLen" class="block text-xs text-slate-400 mb-1">ความยาวแนวสกัดกั้น (เมตร)</label>
+                        <input type="number" id="inWallLen" value="10" min="0.1" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <label id="lblWallHeight" for="inWallHeight" class="block text-xs text-slate-400 mb-1">ความสูงแนวกระสอบที่เสริม (เมตร)</label>
+                        <input type="number" id="inWallHeight" value="0.6" min="0.1" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <label for="inBagLen" class="block text-xs text-slate-400 mb-1">ความยาวกระสอบ 1 ใบ (ซม.)</label>
+                        <input type="number" id="inBagLen" value="50" min="1" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                        <label for="inBagThick" class="block text-xs text-slate-400 mb-1">ความหนากระสอบเมื่อวางซ้อน (ซม.)</label>
+                        <input type="number" id="inBagThick" value="10" min="0.5" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <div class="sm:col-span-2 bg-slate-950 p-3.5 rounded-xl border border-amber-500/30 space-y-2">
+                        <label for="inWallRows" class="block text-xs font-bold text-amber-300">เลือกรูปแบบความหนาของแนวสกัดกั้นมลพิษ:</label>
+                        <select id="inWallRows" class="w-full bg-slate-900 border border-slate-700 text-white font-bold rounded-lg px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-amber-400">
+                            <option value="1">1 แถว (เรียงเดี่ยว — เหมาะกับน้ำระดับต่ำมาก)</option>
+                            <option value="2" selected>2 แถวซ้อนสลับฟันปลา + อุดรอยต่อ (มาตรฐานสกัดกั้นน้ำเสีย)</option>
+                            <option value="3">3 แถวฐานปิรามิด + อุดรอยต่อ (ป้องกันน้ำเสียปนเปื้อนระดับวิกฤต)</option>
+                        </select>
+                        <p id="sealAdviceText" class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="info" class="w-3.5 h-3.5 text-amber-400 flex-shrink-0"></i>
+                            <span>ควรปูแผ่นพลาสติกหรือดินเหนียวอุดรอยต่อ เพื่อกันน้ำเสียและตะกอนซึมผ่านร่องกระสอบ</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Output Summary Card (5 cols) -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-amber-950/40 via-slate-950 to-slate-900 border-2 border-amber-500/40 rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">จำนวนกระสอบทรายสำหรับแนวสกัดกั้น</span>
+                        <div class="flex items-baseline gap-2 mt-2">
+                            <span id="outTotalBags" class="text-5xl font-black text-white">240</span>
+                            <span class="text-lg font-bold text-amber-300">ใบ</span>
+                        </div>
+                        <p id="outBagFormula" class="text-xs text-slate-300 mt-2 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-800">
+                            20 ใบ/ชั้น × 6 ชั้นความสูง × 2 แถวความหนา
+                        </p>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-slate-800 space-y-2.5 text-xs">
+                        <div class="flex justify-between items-center">
+                            <span id="lblSandVolume" class="text-slate-400">ปริมาณทรายที่ต้องเตรียม:</span>
+                            <span id="outSandVolume" class="font-bold text-emerald-400">3.60 ลบ.ม. (คิว)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">เป้าหมายความเร็วในการวาง:</span>
+                            <span id="outPackingPace" class="font-bold text-cyan-400">อย่างน้อย 9 ใบ/ชม.</span>
+                        </div>
+                        <div class="bg-rose-500/10 border border-rose-500/20 rounded-lg p-2.5 text-[11px] text-rose-200">
+                            <strong>เป้าหมายการป้องกัน:</strong> สกัดกั้นน้ำเสียค่า BOD <span id="outTargetBod" class="font-bold text-rose-300">24.5 mg/L</span> ไม่ให้ไหลเข้าปนเปื้อนพื้นที่ชุมชน
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Trend Chart & Methodology -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Chart (7 cols) -->
+            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="trending-up" class="w-5 h-5 text-cyan-400"></i>
+                        กราฟเส้นแนวโน้มระดับน้ำ 5 ช่วงเวลา (Linear Trend)
+                    </h3>
+                    <span class="text-[11px] text-slate-400">เปรียบเทียบค่าที่วัดได้จริง vs เส้นแนวโน้ม</span>
+                </div>
+                <div class="h-64 w-full">
+                    <canvas id="waterChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Methodology Summary (5 cols) -->
+            <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-4">
+                <div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-2 mb-3">
+                        <i data-lucide="book-check" class="w-5 h-5 text-emerald-400"></i>
+                        สรุปหลักการทางวิชาการของระบบ
+                    </h3>
+                    <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                            <strong class="text-cyan-400 block mb-1">1. สมการสถิติ ม.4 (Least Squares 5 จุด)</strong>
+                            ใช้ข้อมูลย้อนหลัง 5 ช่วงเวลาคำนวณความชัน <code class="text-cyan-300">v = (-2h₀ - h₁ + h₃ + 2h₄) / 10</code> เพื่อกรองค่ากระเพื่อมจากคลื่นน้ำ ทำให้ทำนายเวลาล้นตลิ่งได้เสถียรกว่าการเทียบ 2 จุด
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                            <strong class="text-amber-400 block mb-1">2. แนวสกัดกั้นมลพิษ (Contaminated Floodwater Containment)</strong>
+                            ผสานระดับน้ำเข้ากับค่าความเน่าเสีย (BOD) เพื่อคำนวณแนวกระสอบทราย 2–3 แถว ร่วมกับการอุดรอยต่อด้วยแผ่นพลาสติกหรือดินเหนียว ป้องกันน้ำเสียและตะกอนซึมเข้าชุมชน
+                        </div>
+                    </div>
+                </div>
+                <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-3 flex justify-between">
+                    <span>FloodAware Analytics v2.0</span>
+                    <span>ระบบเฝ้าระวังและคำนวณแนวป้องกันน้ำเสียล้นตลิ่ง</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
 
     <script>
-        let myChart = null;
+        lucide.createIcons();
 
-        // พิกัดหน้าตัดคลองมาตรฐาน (กทม.)
-        const P1 = {x: -12.50, y: 1.22};
-        const P2 = {x: -3.16, y: -1.94};
-        const P3 = {x: 0.00, y: -1.94};
-        const P4 = {x: 3.16, y: -1.94};
-        const P5 = {x: 12.50, y: 1.22};
-        const bankLevel = 1.22; // สันตลิ่ง
-
-        // Shoelace Formula
-        function polygonArea(points) {
-            let area = 0;
-            let j = points.length - 1;
-            for (let i = 0; i < points.length; i++) {
-                area += (points[j].x + points[i].x) * (points[j].y - points[i].y);
-                j = i;
+        // Reference Station Data
+        const STATIONS = {
+            ladprao: {
+                name: "คลองลาดพร้าว (FW.LPW.01)",
+                bank: 1.22,
+                h0: -0.43, h1: -0.38, h2: -0.33, h3: -0.28, h4: -0.22,
+                bod: 24.5
+            },
+            saensaep: {
+                name: "คลองแสนแสบ (ประตูน้ำ)",
+                bank: 1.15,
+                h0: -0.50, h1: -0.45, h2: -0.41, h3: -0.35, h4: -0.30,
+                bod: 19.8
+            },
+            prem: {
+                name: "คลองเปรมประชากร (ดอนเมือง)",
+                bank: 1.35,
+                h0: -0.35, h1: -0.30, h2: -0.25, h3: -0.20, h4: -0.15,
+                bod: 11.2
             }
-            return Math.abs(area / 2.0);
-        }
+        };
 
-        // หาจุดตัดเส้นตรงกับระดับผิวน้ำ
-        function getIntersectionX(pA, pB, waterY) {
-            // ถ้าน้ำอยู่ต่ำกว่าฐานคลอง
-            if (waterY <= Math.min(pA.y, pB.y)) return pA.y < pB.y ? pA.x : pB.x;
-            // ถ้าน้ำล้นตลิ่ง ให้เสมือนตลิ่งตั้งตรงขึ้นไปเพื่อคิดปริมาตร
-            if (waterY >= Math.max(pA.y, pB.y)) return pA.y > pB.y ? pA.x : pB.x;
-            
-            // Linear interpolation
-            return pA.x + (waterY - pA.y) * (pB.x - pA.x) / (pB.y - pA.y);
-        }
+        let isManualInput = true;
+        let chartObj = null;
 
-        function calculate() {
-            // Get inputs
-            const pastWaterLevel = parseFloat(document.getElementById('pastWaterLevel').value);
-            const currentWaterLevel = parseFloat(document.getElementById('currentWaterLevel').value);
-            const canalLength = parseFloat(document.getElementById('canalLength').value);
-            const sbWidth = parseFloat(document.getElementById('sandbagWidth').value);
-            const sbHeight = parseFloat(document.getElementById('sandbagHeight').value);
+        // Elements
+        const stationSelect = document.getElementById('stationSelect');
+        const refBankBadge = document.getElementById('refBankBadge');
+        const bodInput = document.getElementById('bodInput');
 
-            // 1. ความจุน้ำ (Capacity Math)
-            const maxPoints = [P1, P2, P3, P4, P5];
-            const maxArea = polygonArea(maxPoints);
+        const pollutionBanner = document.getElementById('pollutionBanner');
+        const pollutionIconBox = document.getElementById('pollutionIconBox');
+        const pollutionHeadline = document.getElementById('pollutionHeadline');
+        const statCurrentH = document.getElementById('statCurrentH');
+        const statRemDist = document.getElementById('statRemDist');
+        const statBodLevel = document.getElementById('statBodLevel');
 
-            let waterArea = 0;
-            let effectiveWaterLevel = currentWaterLevel > bankLevel ? bankLevel : currentWaterLevel;
-            
-            if (effectiveWaterLevel > -1.94) {
-                const waterLeftX = getIntersectionX(P1, P2, effectiveWaterLevel);
-                const waterRightX = getIntersectionX(P4, P5, effectiveWaterLevel);
-                const waterPoints = [
-                    {x: waterLeftX, y: effectiveWaterLevel},
-                    P2, P3, P4,
-                    {x: waterRightX, y: effectiveWaterLevel}
-                ];
-                waterArea = polygonArea(waterPoints);
-            }
+        const tabManual = document.getElementById('tabManual');
+        const tabSlider = document.getElementById('tabSlider');
+        const panelManual = document.getElementById('panelManual');
+        const panelSlider = document.getElementById('panelSlider');
 
-            let capacityPercent = (waterArea / maxArea) * 100;
-            if (currentWaterLevel >= bankLevel) capacityPercent = 100;
+        const inBank = document.getElementById('inBank');
+        const inH0 = document.getElementById('inH0');
+        const inH1 = document.getElementById('inH1');
+        const inH2 = document.getElementById('inH2');
+        const inH3 = document.getElementById('inH3');
+        const inH4 = document.getElementById('inH4');
 
-            // 2. สถานะและสีแจ้งเตือน
-            const statusCard = document.getElementById('statusCard');
-            const percentEl = document.getElementById('capacityPercent');
-            const statusTextEl = document.getElementById('statusText');
-            
-            percentEl.innerText = capacityPercent.toFixed(1) + '%';
-            
-            statusCard.className = "bg-white p-6 rounded-lg shadow-md border-l-8";
-            if (capacityPercent >= 100 || currentWaterLevel >= bankLevel) {
-                statusCard.classList.add("border-red-600");
-                percentEl.className = "text-4xl font-bold mt-2 text-red-600";
-                statusTextEl.innerText = "วิกฤต (น้ำล้นตลิ่ง)";
-                statusTextEl.className = "text-lg mt-1 font-semibold text-red-600";
-            } else if (capacityPercent >= 80) {
-                statusCard.classList.add("border-yellow-500");
-                percentEl.className = "text-4xl font-bold mt-2 text-yellow-600";
-                statusTextEl.innerText = "ระยะเฝ้าระวัง";
-                statusTextEl.className = "text-lg mt-1 font-semibold text-yellow-600";
+        const sliderRate = document.getElementById('sliderRate');
+        const sliderWave = document.getElementById('sliderWave');
+        const simRateLabel = document.getElementById('simRateLabel');
+        const simWaveLabel = document.getElementById('simWaveLabel');
+
+        const outVelocity = document.getElementById('outVelocity');
+        const outConditionBadge = document.getElementById('outConditionBadge');
+        const outTimeRemaining = document.getElementById('outTimeRemaining');
+        const outTimeSubtext = document.getElementById('outTimeSubtext');
+
+        const inWallLen = document.getElementById('inWallLen');
+        const inWallHeight = document.getElementById('inWallHeight');
+        const inBagLen = document.getElementById('inBagLen');
+        const inBagThick = document.getElementById('inBagThick');
+        const inWallRows = document.getElementById('inWallRows');
+
+        const outTotalBags = document.getElementById('outTotalBags');
+        const outBagFormula = document.getElementById('outBagFormula');
+        const outSandVolume = document.getElementById('outSandVolume');
+        const outPackingPace = document.getElementById('outPackingPace');
+        const outTargetBod = document.getElementById('outTargetBod');
+
+        // Switch Input Tab (Manual vs Slider)
+        tabManual.addEventListener('click', () => {
+            isManualInput = true;
+            tabManual.className = "px-3 py-1.5 rounded-lg bg-slate-800 text-cyan-400 border border-slate-700 transition-all";
+            tabSlider.className = "px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all";
+            panelManual.classList.remove('hidden');
+            panelSlider.classList.add('hidden');
+            updateAll();
+        });
+
+        tabSlider.addEventListener('click', () => {
+            isManualInput = false;
+            tabSlider.className = "px-3 py-1.5 rounded-lg bg-slate-800 text-cyan-400 border border-slate-700 transition-all";
+            tabManual.className = "px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all";
+            panelSlider.classList.remove('hidden');
+            panelManual.classList.add('hidden');
+            updateAll();
+        });
+
+        stationSelect.addEventListener('change', () => {
+            const st = STATIONS[stationSelect.value];
+            bodInput.value = st.bod;
+            inBank.value = st.bank;
+            inH0.value = st.h0; inH1.value = st.h1; inH2.value = st.h2; inH3.value = st.h3; inH4.value = st.h4;
+            updateAll();
+        });
+
+        function updateAll() {
+            const st = STATIONS[stationSelect.value];
+            const bodVal = Math.max(0, parseFloat(bodInput.value) || 0);
+
+            let hBank, h0, h1, h2, h3, h4;
+
+            if (isManualInput) {
+                hBank = parseFloat(inBank.value) || 1.22;
+                h0 = parseFloat(inH0.value) || 0;
+                h1 = parseFloat(inH1.value) || 0;
+                h2 = parseFloat(inH2.value) || 0;
+                h3 = parseFloat(inH3.value) || 0;
+                h4 = parseFloat(inH4.value) || 0;
             } else {
-                statusCard.classList.add("border-green-500");
-                percentEl.className = "text-4xl font-bold mt-2 text-green-600";
-                statusTextEl.innerText = "สถานการณ์ปกติ";
-                statusTextEl.className = "text-lg mt-1 font-semibold text-green-600";
+                hBank = st.bank;
+                const rate = parseFloat(sliderRate.value);
+                const wave = parseFloat(sliderWave.value);
+                const base = st.h4;
+
+                h0 = base - 4 * rate;
+                h1 = base - 3 * rate;
+                h2 = base - 2 * rate;
+                h3 = base - 1 * rate;
+                h4 = base + wave;
+
+                simRateLabel.innerText = `${rate >= 0 ? '+' : ''}${rate.toFixed(3)} ม./ชม.`;
+                simWaveLabel.innerText = `${wave >= 0 ? '+' : ''}${(wave * 100).toFixed(1)} ซม.`;
             }
 
-            // 3. ทำนายเวลา (Prediction Math)
-            const rateOfChangeM = currentWaterLevel - pastWaterLevel; // m/hr
-            const rateOfChangeCm = rateOfChangeM * 100; // cm/hr
-            document.getElementById('rateOfChange').innerText = rateOfChangeCm.toFixed(1);
+            // 5-Point M.4 Linear Regression Slope
+            const v = (-2 * h0 - h1 + h3 + 2 * h4) / 10.0;
+            const remDist = hBank - h4;
 
-            const predEl = document.getElementById('predictionTime');
-            if (currentWaterLevel >= bankLevel) {
-                predEl.innerText = "ล้นตลิ่งแล้ว";
-                predEl.className = "text-3xl font-bold mt-2 text-red-600";
-            } else if (rateOfChangeM <= 0) {
-                predEl.innerText = "ทรงตัว/ลดลง";
-                predEl.className = "text-3xl font-bold mt-2 text-green-600";
+            // Update Top Badges
+            refBankBadge.innerText = `${hBank >= 0 ? '+' : ''}${hBank.toFixed(2)} ม. รทก.`;
+            statCurrentH.innerText = `${h4.toFixed(2)} ม. รทก.`;
+            statRemDist.innerText = `${Math.max(0, remDist).toFixed(2)} ม.`;
+            outTargetBod.innerText = `${bodVal.toFixed(1)} mg/L`;
+
+            // Pollution Severity Classification (BOD)
+            let bodLabel = "ปกติ";
+            let isHighPollution = false;
+            if (bodVal >= 15) {
+                bodLabel = "สูงวิกฤต (น้ำเน่าเสีย)";
+                isHighPollution = true;
+            } else if (bodVal >= 8) {
+                bodLabel = "ปานกลาง (เฝ้าระวัง)";
             } else {
-                const hoursLeft = (bankLevel - currentWaterLevel) / rateOfChangeM;
-                predEl.innerText = hoursLeft.toFixed(1) + " ชม.";
-                predEl.className = "text-3xl font-bold mt-2 text-orange-500";
+                bodLabel = "เกณฑ์พอใช้";
+            }
+            statBodLevel.innerText = bodLabel;
+            statBodLevel.className = isHighPollution ? "text-rose-400 text-sm" : (bodVal >= 8 ? "text-amber-400 text-sm" : "text-emerald-400 text-sm");
+
+            // Evaluate Time Remaining (v > 0, v = 0, v < 0)
+            outVelocity.innerText = `${v >= 0 ? '+' : ''}${v.toFixed(3)} ม./ชม.`;
+            let validHours = 0;
+            let hasCountdown = false;
+
+            if (remDist <= 0) {
+                outConditionBadge.innerText = "วิกฤต (ล้นตลิ่งแล้ว)";
+                outConditionBadge.className = "text-[11px] font-bold bg-rose-500 text-white px-2.5 py-0.5 rounded-full";
+                outTimeRemaining.innerText = "น้ำเสียล้นตลิ่งแล้ว!";
+                outTimeSubtext.innerText = "เร่งวางแนวกระสอบทรายสกัดกั้นมลพิษและอุดรอยรั่วทันที";
+            } else if (Math.abs(v) < 0.0001) {
+                outConditionBadge.innerText = "v = 0 (ระดับน้ำคงที่)";
+                outConditionBadge.className = "text-[11px] font-bold bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-full";
+                outTimeRemaining.innerText = "ระดับน้ำคงที่";
+                outTimeSubtext.innerText = "ไม่มีความเสี่ยงล้นตลิ่งในขณะนี้ (v = 0)";
+            } else if (v < 0) {
+                outConditionBadge.innerText = "v < 0 (ระดับน้ำลดลง)";
+                outConditionBadge.className = "text-[11px] font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full";
+                outTimeRemaining.innerText = "ระดับน้ำกำลังลดลง";
+                outTimeSubtext.innerText = "สถานการณ์ปลอดภัย ระดับน้ำในคลองลดต่ำลงต่อเนื่อง";
+            } else {
+                hasCountdown = true;
+                validHours = remDist / v;
+                const h = Math.floor(validHours);
+                const m = Math.round((validHours - h) * 60);
+                outConditionBadge.innerText = "v > 0 (น้ำกำลังขึ้น)";
+                outConditionBadge.className = "text-[11px] font-bold bg-rose-500/20 text-rose-300 px-2.5 py-0.5 rounded-full";
+                outTimeRemaining.innerText = `${h} ชม. ${m.toString().padStart(2, '0')} นาที`;
+                outTimeSubtext.innerText = "ต้องวางแนวกระสอบทรายสกัดกั้นมลพิษให้เสร็จก่อนเวลานี้";
             }
 
-            // 4. กระสอบทราย (Pyramid Base Math)
-            let overflow = currentWaterLevel - bankLevel;
-            if (overflow < 0) overflow = 0;
-            
-            document.getElementById('overflowH').innerText = overflow.toFixed(2);
-
-            let totalBags = 0;
-            let nLayers = 0;
-            let bagsPerCol = 0;
-
-            if (overflow > 0) {
-                const protectHeight = overflow + 0.1; // + 0.1m safety
-                nLayers = Math.ceil(protectHeight / sbHeight);
-                bagsPerCol = (nLayers * (nLayers + 1)) / 2; // สูตรเรียงฐานกว้าง
-                
-                // จำนวนแถวตามแนวคลอง (2 ฝั่งคลอง คิดที่ผู้ใช้กรอกความยาวมาเป็นความยาวแนวป้องกัน)
-                const columnsCount = canalLength / sbWidth; 
-                
-                // เผื่อความปลอดภัย 15%
-                totalBags = Math.ceil(bagsPerCol * columnsCount * 1.15);
+            // Update Pollution Alert Banner Visuals
+            if (hasCountdown || remDist <= 0) {
+                if (isHighPollution) {
+                    pollutionBanner.className = "lg:col-span-7 bg-gradient-to-r from-rose-950/90 via-slate-900 to-slate-900 border border-rose-500/50 rounded-2xl p-5 shadow-lg flex flex-col justify-between";
+                    pollutionIconBox.className = "bg-rose-500/20 text-rose-400 p-3 rounded-xl border border-rose-500/30 flex-shrink-0";
+                    pollutionHeadline.className = "font-bold text-rose-300 text-base";
+                    pollutionHeadline.innerText = "เฝ้าระวังระดับวิกฤต: เสี่ยงน้ำเน่าเสียปนเปื้อนล้นตลิ่งเข้าชุมชน!";
+                } else {
+                    pollutionBanner.className = "lg:col-span-7 bg-gradient-to-r from-amber-950/80 via-slate-900 to-slate-900 border border-amber-500/40 rounded-2xl p-5 shadow-lg flex flex-col justify-between";
+                    pollutionIconBox.className = "bg-amber-500/20 text-amber-400 p-3 rounded-xl border border-amber-500/30 flex-shrink-0";
+                    pollutionHeadline.className = "font-bold text-amber-300 text-base";
+                    pollutionHeadline.innerText = "แจ้งเตือนเฝ้าระวัง: ระดับน้ำกำลังเพิ่มขึ้น เตรียมพร้อมแนวสกัดกั้น";
+                }
+            } else {
+                pollutionBanner.className = "lg:col-span-7 bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-5 shadow-lg flex flex-col justify-between";
+                pollutionIconBox.className = "bg-emerald-500/20 text-emerald-400 p-3 rounded-xl border border-emerald-500/30 flex-shrink-0";
+                pollutionHeadline.className = "font-bold text-emerald-300 text-base";
+                pollutionHeadline.innerText = "สถานการณ์ปกติ: ไม่มีความเสี่ยงน้ำล้นตลิ่งในขณะนี้";
             }
 
-            document.getElementById('layersCount').innerText = nLayers;
-            document.getElementById('bagsPerCol').innerText = bagsPerCol;
-            document.getElementById('totalBags').innerText = totalBags.toLocaleString();
+            // Sandbag Calculator
+            const wLenM = Math.max(0.1, parseFloat(inWallLen.value) || 0);
+            const wHeightM = Math.max(0.1, parseFloat(inWallHeight.value) || 0);
+            const bLenCm = Math.max(1, parseFloat(inBagLen.value) || 50);
+            const bThickCm = Math.max(0.5, parseFloat(inBagThick.value) || 10);
+            const rows = parseInt(inWallRows.value) || 1;
 
-            // 5. อัปเดตกราฟ Chart.js
-            updateChart(currentWaterLevel);
+            const bLenM = bLenCm / 100;
+            const bThickM = bThickCm / 100;
+
+            const bagsPerLayer = Math.ceil(wLenM / bLenM);
+            const layers = Math.ceil(wHeightM / bThickM);
+            const totalBags = bagsPerLayer * layers * rows;
+
+            outTotalBags.innerText = totalBags.toLocaleString();
+            outBagFormula.innerText = `${bagsPerLayer} ใบ/ชั้น × ${layers} ชั้นความสูง × ${rows} แถวความหนา`;
+
+            const sandM3 = totalBags * 0.015;
+            outSandVolume.innerText = `${sandM3.toFixed(2)} ลบ.ม. (คิว)`;
+            if (hasCountdown && validHours > 0) {
+                outPackingPace.innerText = `อย่างน้อย ${Math.ceil(totalBags / validHours)} ใบ/ชม.`;
+            } else {
+                outPackingPace.innerText = "เตรียมพร้อมตามแผนปกติ";
+            }
+
+            // Render Chart
+            renderChart([h0, h1, h2, h3, h4], v, h4);
         }
 
-        function updateChart(waterLevel) {
-            const ctx = document.getElementById('canalChart').getContext('2d');
-            
-            // ข้อมูลเส้นตลิ่ง
-            const canalData = [
-                {x: P1.x, y: P1.y},
-                {x: P2.x, y: P2.y},
-                {x: P3.x, y: P3.y},
-                {x: P4.x, y: P4.y},
-                {x: P5.x, y: P5.y}
-            ];
+        function renderChart(points, v, latestH4) {
+            const ctx = document.getElementById('waterChart').getContext('2d');
+            const labels = ['t-4 ชม.', 't-3 ชม.', 't-2 ชม.', 't-1 ชม.', 'ปัจจุบัน (t₀)'];
 
-            // ข้อมูลเส้นระดับน้ำ (ลากยาวครอบคลุมคลอง)
-            const waterLineData = [
-                {x: -14, y: waterLevel},
-                {x: 14, y: waterLevel}
-            ];
+            if (chartObj) chartObj.destroy();
 
-            if (myChart) {
-                myChart.destroy();
-            }
-
-            myChart = new Chart(ctx, {
+            chartObj = new Chart(ctx, {
                 type: 'line',
                 data: {
+                    labels: labels,
                     datasets: [
                         {
-                            label: 'ระดับผิวน้ำ',
-                            data: waterLineData,
-                            borderColor: 'rgba(59, 130, 246, 0.8)', // Blue 500
-                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
-                            borderWidth: 2,
-                            fill: '-1', // เติมสีลงไปด้านล่าง
-                            pointRadius: 0
+                            label: 'ระดับน้ำที่วัดได้จริงรายชั่วโมง',
+                            data: points,
+                            borderColor: '#f59e0b',
+                            backgroundColor: '#f59e0b',
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            showLine: false
                         },
                         {
-                            label: 'หน้าตัดคลอง',
-                            data: canalData,
-                            borderColor: 'rgba(75, 85, 99, 1)', // Gray 600
+                            label: 'เส้นแนวโน้มสถิติ 5 จุด (ลดค่าแกว่ง)',
+                            data: [
+                                latestH4 - 4 * v,
+                                latestH4 - 3 * v,
+                                latestH4 - 2 * v,
+                                latestH4 - 1 * v,
+                                latestH4
+                            ],
+                            borderColor: '#06b6d4',
+                            backgroundColor: 'rgba(6, 182, 212, 0.1)',
                             borderWidth: 3,
-                            fill: false,
-                            pointRadius: 4,
-                            pointBackgroundColor: 'rgba(75, 85, 99, 1)'
+                            pointRadius: 0,
+                            fill: true
                         }
                     ]
                 },
                 options: {
                     responsive: true,
-                    scales: {
-                        x: {
-                            type: 'linear',
-                            position: 'bottom',
-                            title: { display: true, text: 'ระยะความกว้าง (เมตร)' },
-                            min: -15,
-                            max: 15
-                        },
-                        y: {
-                            title: { display: true, text: 'ระดับความสูง (ม. รทก.)' },
-                            min: -3,
-                            max: 3
-                        }
-                    },
+                    maintainAspectRatio: false,
                     plugins: {
+                        legend: {
+                            labels: { color: '#cbd5e1', font: { family: 'Sarabun', size: 12 } }
+                        },
                         tooltip: {
                             callbacks: {
-                                label: function(context) {
-                                    return `(${context.parsed.x.toFixed(2)}, ${context.parsed.y.toFixed(2)} ม.)`;
-                                }
+                                label: (c) => `${c.dataset.label}: ${c.parsed.y.toFixed(2)} ม.`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: '#1e293b' },
+                            ticks: { color: '#94a3b8', font: { family: 'Sarabun' } }
+                        },
+                        y: {
+                            grid: { color: '#1e293b' },
+                            ticks: { color: '#94a3b8', font: { family: 'Sarabun' } },
+                            title: {
+                                display: true,
+                                text: 'ระดับน้ำ (ม. รทก.)',
+                                color: '#94a3b8'
                             }
                         }
                     }
@@ -317,10 +628,13 @@
             });
         }
 
-        // Initialize on page load
-        window.onload = () => {
-            calculate();
-        };
+        // Bind Inputs
+        [bodInput, inBank, inH0, inH1, inH2, inH3, inH4, sliderRate, sliderWave, inWallLen, inWallHeight, inBagLen, inBagThick, inWallRows].forEach(el => {
+            el.addEventListener('input', updateAll);
+        });
+
+        // Initial Render
+        updateAll();
     </script>
 </body>
 </html>
