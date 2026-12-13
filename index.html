@@ -1067,3 +1067,18 @@
       applySliderToPoints();
       recalculateAll();
     });
+ });
+
+    [
+      inBank, inH0, inH1, inH2, inH3, inH4, bodInput,
+      inWallLen, inWallHeight, inBagLen, inBagThick, inWallRows
+    ].forEach(el => {
+      el.addEventListener('input', recalculateAll);
+      el.addEventListener('change', recalculateAll);
+    });
+
+    // Initialize App
+    applyLanguageUI();
+  </script>
+</body>
+</html>
