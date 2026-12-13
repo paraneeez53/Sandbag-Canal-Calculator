@@ -15,12 +15,129 @@
 body {
 font-family: 'Sarabun', sans-serif;
 background-color: #0b1120;
+transition: background-color 0.25s ease, color 0.25s ease;
 }
 /* Custom subtle scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: #0f172a; }
 ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+/* Light Mode Theme Overrides */
+body.light-theme {
+background-color: #f1f5f9;
+color: #0f172a;
+}
+body.light-theme nav {
+background-color: rgba(255, 255, 255, 0.92) !important;
+border-color: #cbd5e1 !important;
+}
+body.light-theme .bg-slate-900,
+body.light-theme .bg-slate-900\/90 {
+background-color: #ffffff !important;
+}
+body.light-theme .bg-slate-950,
+body.light-theme .bg-slate-950\/60,
+body.light-theme .bg-slate-950\/80 {
+background-color: #f8fafc !important;
+}
+body.light-theme .border-slate-800,
+body.light-theme .border-slate-800\/80,
+body.light-theme .border-slate-700 {
+border-color: #cbd5e1 !important;
+}
+body.light-theme .text-white {
+color: #0f172a !important;
+}
+body.light-theme .text-slate-100 {
+color: #0f172a !important;
+}
+body.light-theme .text-slate-300 {
+color: #334155 !important;
+}
+body.light-theme .text-slate-400 {
+color: #475569 !important;
+}
+body.light-theme .text-cyan-400 {
+color: #0284c7 !important;
+}
+body.light-theme .text-cyan-300,
+body.light-theme .text-cyan-300\/90 {
+color: #0369a1 !important;
+}
+body.light-theme .text-amber-400,
+body.light-theme .text-amber-300 {
+color: #b45309 !important;
+}
+body.light-theme .text-rose-400,
+body.light-theme .text-rose-300 {
+color: #be123c !important;
+}
+body.light-theme .text-rose-200 {
+color: #881337 !important;
+}
+body.light-theme .text-emerald-400 {
+color: #047857 !important;
+}
+body.light-theme select,
+body.light-theme input[type="number"] {
+background-color: #ffffff !important;
+color: #0f172a !important;
+}
+body.light-theme #tabManual.bg-slate-800,
+body.light-theme #tabSlider.bg-slate-800 {
+background-color: #e0f2fe !important;
+color: #0369a1 !important;
+border-color: #7dd3fc !important;
+}
+body.light-theme #langToggleBtn,
+body.light-theme #themeToggleBtn {
+background-color: #f8fafc !important;
+color: #0f172a !important;
+border-color: #cbd5e1 !important;
+}
+body.light-theme #langToggleBtn:hover,
+body.light-theme #themeToggleBtn:hover {
+background-color: #e2e8f0 !important;
+}
+body.light-theme .from-slate-950 {
+--tw-gradient-from: #f8fafc !important;
+--tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+body.light-theme .via-slate-900 {
+--tw-gradient-via: #ffffff !important;
+--tw-gradient-stops: var(--tw-gradient-from), #ffffff, var(--tw-gradient-to) !important;
+}
+body.light-theme .to-slate-900 {
+--tw-gradient-to: #ffffff !important;
+}
+body.light-theme .to-cyan-950\/30 {
+--tw-gradient-to: #e0f2fe !important;
+}
+body.light-theme .from-amber-950\/40 {
+--tw-gradient-from: #fef3c7 !important;
+--tw-gradient-stops: var(--tw-gradient-from), #ffffff, var(--tw-gradient-to) !important;
+}
+body.light-theme .via-slate-900 {
+--tw-gradient-via: #ffffff !important;
+}
+body.light-theme .to-slate-900 {
+--tw-gradient-to: #ffffff !important;
+}
+body.light-theme .to-cyan-950\/30 {
+--tw-gradient-to: #e0f2fe !important;
+}
+body.light-theme .from-rose-950\/80,
+body.light-theme .from-rose-950\/90 {
+--tw-gradient-from: #ffe4e6 !important;
+}
+body.light-theme .from-amber-950\/80,
+body.light-theme .from-amber-950\/40 {
+--tw-gradient-from: #fef3c7 !important;
+}
+body.light-theme .from-emerald-950\/60 {
+--tw-gradient-from: #d1fae5 !important;
+}
 </style>
 </head>
 <body class="text-slate-100 min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200 pb-12">
@@ -39,18 +156,23 @@ background-color: #0b1120;
 Contaminated Floodwater Containment
 </span>
 </div>
-<p class="text-xs text-slate-400">ระบบคาดการณ์เวลาน้ำเสียล้นตลิ่ง (สถิติ 5 จุด) & ออกแบบแนวกระสอบทรายสกัดกั้นมลพิษ</p>
+<p id="navSubtitle" class="text-xs text-slate-400">ระบบคาดการณ์เวลาน้ำเสียล้นตลิ่ง (สถิติ 5 จุด) & ออกแบบแนวกระสอบทรายสกัดกั้นมลพิษ</p>
 </div>
 </div>
 
-<!-- Real-time Status Pill & Language Toggle -->
+<!-- Real-time Status Pill & Theme/Language Toggles -->
 <div class="flex items-center gap-2">
 <div class="hidden md:flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 text-xs font-semibold text-cyan-400">
 <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
 <span id="navUnitPill">หน่วยวัดมาตรฐานคลอง กทม. (ม. รทก. / ชม.)</span>
 </div>
+<!-- Theme Toggle Button (Dark / Light) -->
+<button id="themeToggleBtn" class="flex items-center gap-1.5 whitespace-nowrap bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-xl border border-slate-700 text-xs font-bold transition-all cursor-pointer shadow-sm" title="สลับโหมดสี ดำ / ขาว">
+<i id="themeIcon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+<span id="themeToggleText">โหมดขาว</span>
+</button>
 <!-- Language Toggle Button -->
-<button id="langToggleBtn" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-xl border border-slate-700 text-xs font-bold transition-all cursor-pointer shadow-sm">
+<button id="langToggleBtn" class="flex items-center gap-1.5 whitespace-nowrap bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-xl border border-slate-700 text-xs font-bold transition-all cursor-pointer shadow-sm">
 <i data-lucide="globe" class="w-3.5 h-3.5 text-cyan-400"></i>
 <span id="langToggleText">EN</span>
 </button>
@@ -361,6 +483,7 @@ bod: 11.2
 };
 
 let currentLang = 'th';
+let isLightMode = false;
 let isManualInput = true;
 let chartObj = null;
 
@@ -533,6 +656,8 @@ chartYAxis: "Water Level (m MSL)"
 };
 
 // Elements
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const themeToggleText = document.getElementById('themeToggleText');
 const langToggleBtn = document.getElementById('langToggleBtn');
 const langToggleText = document.getElementById('langToggleText');
 const stationSelect = document.getElementById('stationSelect');
@@ -585,7 +710,8 @@ function applyLanguageUI() {
 const t = I18N[currentLang];
 document.documentElement.lang = currentLang;
 langToggleText.innerText = t.toggleBtn;
-document.querySelector('nav p').innerText = t.navSubtitle;
+const navSubEl = document.getElementById('navSubtitle');
+if (navSubEl) navSubEl.innerText = t.navSubtitle;
 document.getElementById('navUnitPill').innerText = t.navUnitPill;
 document.getElementById('lblSelectStation').innerText = t.lblSelectStation;
 document.getElementById('lblRefBankTitle').innerText = t.lblRefBankTitle;
@@ -649,8 +775,27 @@ stationSelect.options[0].text = currentLang === 'th' ? STATIONS.ladprao.nameTh :
 stationSelect.options[1].text = currentLang === 'th' ? STATIONS.saensaep.nameTh : STATIONS.saensaep.nameEn;
 stationSelect.options[2].text = currentLang === 'th' ? STATIONS.prem.nameTh : STATIONS.prem.nameEn;
 
+updateThemeButtonUI();
 updateAll();
 }
+
+function updateThemeButtonUI() {
+if (isLightMode) {
+themeToggleText.innerText = currentLang === 'th' ? 'โหมดดำ' : 'Dark';
+themeToggleBtn.innerHTML = `<i data-lucide="moon" class="w-3.5 h-3.5 text-slate-700"></i><span id="themeToggleText">${themeToggleText.innerText}</span>`;
+} else {
+themeToggleText.innerText = currentLang === 'th' ? 'โหมดขาว' : 'Light';
+themeToggleBtn.innerHTML = `<i data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i><span id="themeToggleText">${themeToggleText.innerText}</span>`;
+}
+lucide.createIcons();
+}
+
+themeToggleBtn.addEventListener('click', () => {
+isLightMode = !isLightMode;
+document.body.classList.toggle('light-theme', isLightMode);
+updateThemeButtonUI();
+updateAll();
+});
 
 langToggleBtn.addEventListener('click', () => {
 currentLang = currentLang === 'th' ? 'en' : 'th';
@@ -830,6 +975,9 @@ function renderChart(points, v, latestH4) {
 const t = I18N[currentLang];
 const ctx = document.getElementById('waterChart').getContext('2d');
 const labels = t.chartLabels;
+const gridColor = isLightMode ? '#e2e8f0' : '#1e293b';
+const tickColor = isLightMode ? '#475569' : '#94a3b8';
+const legendColor = isLightMode ? '#1e293b' : '#cbd5e1';
 
 if (chartObj) chartObj.destroy();
 
@@ -856,8 +1004,8 @@ latestH4 - 2 * v,
 latestH4 - 1 * v,
 latestH4
 ],
-borderColor: '#06b6d4',
-backgroundColor: 'rgba(6, 182, 212, 0.1)',
+borderColor: isLightMode ? '#0284c7' : '#06b6d4',
+backgroundColor: isLightMode ? 'rgba(2, 132, 199, 0.12)' : 'rgba(6, 182, 212, 0.1)',
 borderWidth: 3,
 pointRadius: 0,
 fill: true
@@ -869,7 +1017,7 @@ responsive: true,
 maintainAspectRatio: false,
 plugins: {
 legend: {
-labels: { color: '#cbd5e1', font: { family: 'Sarabun', size: 12 } }
+labels: { color: legendColor, font: { family: 'Sarabun', size: 12 } }
 },
 tooltip: {
 callbacks: {
@@ -879,30 +1027,7 @@ label: (c) => `${c.dataset.label}: ${c.parsed.y.toFixed(2)} ${t.unitM}`
 },
 scales: {
 x: {
-grid: { color: '#1e293b' },
-ticks: { color: '#94a3b8', font: { family: 'Sarabun' } }
+grid: { color: gridColor },
+ticks: { color: tickColor, font: { family: 'Sarabun' } }
 },
-y: {
-grid: { color: '#1e293b' },
-ticks: { color: '#94a3b8', font: { family: 'Sarabun' } },
-title: {
-display: true,
-text: t.chartYAxis,
-color: '#94a3b8'
-}
-}
-}
-}
-});
-}
-
-// Bind Inputs
-[bodInput, inBank, inH0, inH1, inH2, inH3, inH4, sliderRate, sliderWave, inWallLen, inWallHeight, inBagLen, inBagThick, inWallRows].forEach(el => {
-el.addEventListener('input', updateAll);
-});
-
-// Initial Render
-applyLanguageUI();
-</script>
-</body>
-</html>
+...
